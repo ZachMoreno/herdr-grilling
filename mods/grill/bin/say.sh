@@ -6,7 +6,7 @@
 set -o pipefail
 STATE="$HOME/.local/state/herdr-grill"; PIDFILE="$STATE/say.pid"
 PYTHON="$HOME/.local/share/herdr-grill/venv/bin/python"
-mkdir -p "$STATE"
+mkdir -p -m 700 "$STATE"
 
 stop() {
   local pid; pid=$(cat "$PIDFILE" 2>/dev/null) || return 0
