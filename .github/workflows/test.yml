@@ -1,0 +1,15 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node mods/grill/test.mjs
+      - run: python3 -m py_compile mods/grill/bin/*.py
+      - run: shellcheck mods/grill/bin/*.sh
