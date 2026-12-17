@@ -4,7 +4,10 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,3 +16,4 @@ jobs:
       - run: node mods/grill/test.mjs
       - run: python3 -m py_compile mods/grill/bin/*.py
       - run: shellcheck mods/grill/bin/*.sh
+        if: runner.os == 'Linux'

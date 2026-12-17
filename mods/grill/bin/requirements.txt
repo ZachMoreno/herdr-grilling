@@ -3,3 +3,6 @@ sherpa-onnx-core==2.0.4
 numpy==2.5.5
 num2words==0.5.14
 docopt==0.6.2
+sounddevice==0.5.6; sys_platform == "darwin"
+cffi==2.1.1; sys_platform == "darwin"
+pycparser==3.12; sys_platform == "darwin"
