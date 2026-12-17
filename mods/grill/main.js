@@ -4,14 +4,15 @@
 // The reply is typed into the agent's terminal.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, TextView, Textarea, TextareaState } from "gpui-base";
-import { agents, panes, focused, exec, hc, theme, appHome, home, readTextFile, shared, setShared, props, nextCommand } from "herdr";
+import { agents, panes, focused, exec, hc, theme, appHome, home, readTextFile, shared, setShared, props, nextCommand, window } from "herdr";
 import { parseRound, script, reply, answered } from "./parse.js";
 
 const STATE = () => `${home()}/.local/state/herdr-grill`;
-const SAY = () => `${appHome()}/mods/grill/bin/say.sh`;
+const say = (args, options) => exec("python3", [`${appHome()}/mods/grill/bin/say.py`, ...args], options);
+const mac = () => window()?.platform === "macos";
 // Prose reads better proportional, whatever the window's own font is. Not Geist
 // or Adwaita Sans: variable fonts get no bold in mods, and these texts lean on bold.
-const FONT = "Noto Sans", SIZES = [14, 15, 16, 17, 18, 20, 22], COLUMN = 700;
+const FONT = () => (mac() ? "Helvetica Neue" : "Noto Sans"), SIZES = [14, 15, 16, 17, 18, 20, 22], COLUMN = 700;
 
 export default class Grill extends View {
   init(_props, cx) {
@@ -30,7 +31,7 @@ export default class Grill extends View {
   }
 
   async close() {
-    if (this.speaking) await exec(SAY(), ["--stop"]);
+    if (this.speaking) await say(["--stop"]);
   }
 
   reset() {
@@ -173,7 +174,7 @@ export default class Grill extends View {
     this.error = null;
     const turn = this.speaking = {}, text = line ?? script(this.round, this.index);
     cx.spawn(async (cx) => {
-      const r = await exec(SAY(), [text, model.id, String(voice.id)], { timeout: 600000 }).catch((e) => ({ code: -1, stderr: String(e.message ?? e) }));
+      const r = await say([text, model.id, String(voice.id)], { timeout: 600000 }).catch((e) => ({ code: -1, stderr: String(e.message ?? e) }));
       if (this.speaking !== turn) return;
       this.speaking = null;
       if (r.code === 7) this.error = "Can't read aloud: this voice isn't installed yet. Run ~/.config/herdr-app/mods/grill/bin/install-voices.sh";
@@ -186,7 +187,7 @@ export default class Grill extends View {
   hush(cx) {
     if (!this.speaking) return;
     this.speaking = null;
-    cx.spawn(async () => { await exec(SAY(), ["--stop"]).catch(() => {}); });
+    cx.spawn(async () => { await say(["--stop"]).catch(() => {}); });
     cx.notify();
   }
 
@@ -311,12 +312,12 @@ export default class Grill extends View {
       .child(h_flex().flex_1().min_w(0).gap(8).flex_wrap().justify_end()
         .when(open && rest > 0, (e) => e.child(this.button("rest", this.done ? "Agree to the rest" : "Agree to all", t, (cx) => this.agreeToRest(cx))))
         .child(this.button("send", this.state === "sending" ? "Sending…" : rest ? `Send ${this.done} of ${n}` : "Send answers", t,
-          (cx) => this.send(cx), { primary: !rest, enabled: open && this.done > 0, hint: "Ctrl Enter" })));
+          (cx) => this.send(cx), { primary: !rest, enabled: open && this.done > 0, hint: mac() ? "⌘ Enter" : "Ctrl Enter" })));
   }
 
   render(cx) {
     const t = theme(), q = this.q;
-    const root = v_flex().id("grill").size_full().bg(t.background).font_family(FONT).text_color(t.foreground)
+    const root = v_flex().id("grill").size_full().bg(t.background).font_family(FONT()).text_color(t.foreground)
       .track_focus(this.handle).on_key_down((e, cx) => this.key(e, cx));
     if (!q) return root.items_center().justify_center().p(32).gap(6)
       .child(div().text_size(16).child("No questions yet"))

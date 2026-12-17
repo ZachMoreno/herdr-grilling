@@ -1,5 +1,5 @@
 """Turns the text on stdin into raw mono f32 sound on stdout, sentence by sentence
-so it can play while the rest is made. sherpa-onnx, offline; run by say.sh with the
+so it can play while the rest is made. sherpa-onnx, offline; run by say.py with the
 panel's own Python in ~/.local/share/herdr-grill.
 speak.py <model> <voice>   both ids from ../voices.json, which also has each model's rate"""
 import os, re, sys

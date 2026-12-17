@@ -24,11 +24,11 @@ It's made for [Matt Pocock's `grilling` and `wayfinder` skills](https://github.c
 | `←` `→` or `k` `j` | Previous, next question |
 | `n`, `Esc` | Write a note, leave the note |
 | `Space` | Read this question aloud, or stop |
-| `Ctrl Enter` | Send |
+| `Ctrl Enter`, or `⌘ Enter` on a Mac | Send |
 
 ## Install
 
-It needs Linux, `python3` and the Herdr desktop app. The panel uses the Noto Sans font.
+It needs the Herdr desktop app and `python3`, on Linux or macOS (on a Mac, `xcode-select --install` brings `python3`). On Linux the panel uses the Noto Sans font.
 
 ```sh
 git clone https://github.com/ZachMoreno/herdr-grilling
@@ -62,7 +62,7 @@ Outside a Herdr terminal it does nothing.
 ~/.config/herdr-app/mods/grill/bin/install-voices.sh
 ```
 
-This downloads about 780 MB, checks it against pinned checksums and puts it in `~/.local/share/herdr-grill` (about 1 GB). It needs [`uv`](https://docs.astral.sh/uv/), `curl`, `jq`, `bzip2` and PipeWire (`pw-cat`). To uninstall, delete that folder.
+This downloads about 780 MB, checks it against pinned checksums and puts it in `~/.local/share/herdr-grill` (about 1 GB). It needs [`uv`](https://docs.astral.sh/uv/), and on Linux also `curl`, `bzip2` and PipeWire (`pw-cat`). To uninstall, delete that folder.
 
 Nothing runs in the background: each read loads the model first, so expect a few seconds before the sound starts.
 
@@ -80,7 +80,7 @@ Everything stays on your computer. The latest round from each terminal is saved 
 | `mods/grill/parse.js` | A message into questions, questions into speech, answers into a reply |
 | `mods/grill/voices.json` | The models and voices in the picker |
 | `mods/grill/bin/hook.py` | The Claude Code hook |
-| `mods/grill/bin/say.sh`, `speak.py` | Read aloud |
+| `mods/grill/bin/say.py`, `speak.py`, `play.py` | Read aloud: one player at a time, text into sound, sound out on macOS |
 | `mods/grill/bin/lexicon.py` | Fills gaps in Kokoro's dictionaries, whose missing words it would otherwise skip |
 | `mods/grill-open`, `mods/grill-toggle` | Open the panel beside an agent, toggle it |
 

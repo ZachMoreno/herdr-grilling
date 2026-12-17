@@ -1,0 +1,49 @@
+# Installs the voices and reads a line with each model, on both systems. It downloads
+# about 780 MB, so it only runs when read aloud changes.
+name: voices
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["mods/grill/bin/**", "mods/grill/voices.json", ".github/workflows/voices.yml"]
+permissions:
+  contents: read
+jobs:
+  read-aloud:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy pipewire-bin
+      - run: mods/grill/bin/install-voices.sh
+      - name: Every model speaks, and skips no word
+        run: |
+          while read -r model voice; do
+            GRILL_PLAYER="cat > sound.raw" python3 mods/grill/bin/say.py "Question 1 of 3. Should makes or JSON exist in the worktree?" "$model" "$voice" 2> log.txt </dev/null
+            size=$(wc -c < sound.raw); echo "$model/$voice: $size bytes"
+            [ "$size" -gt 200000 ]
+            if grep OOV log.txt; then exit 1; fi
+          done <<'VOICES'
+          kokoro-en-v0_19 4
+          kokoro-multi-lang-v1_0 3
+          kokoro-multi-lang-v1_0 26
+          supertonic-3 0
+          VOICES
+      - name: Stop ends it
+        run: |
+          GRILL_PLAYER="sleep 300" python3 mods/grill/bin/say.py "Stop me." supertonic-3 0 & say=$!
+          sleep 5
+          python3 mods/grill/bin/say.py --stop
+          code=0; wait $say || code=$?
+          echo "exit $code"; [ "$code" -eq 143 ]
+          if pgrep -f "sleep 300"; then exit 1; fi
+      - name: Play through the Mac's sound output
+        if: runner.os == 'macOS'
+        run: |
+          ~/.local/share/herdr-grill/venv/bin/python -c 'import sounddevice; print(sounddevice.query_devices())'
+          python3 mods/grill/bin/say.py "Hello from a Mac." supertonic-3 0

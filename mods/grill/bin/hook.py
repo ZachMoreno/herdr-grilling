@@ -52,7 +52,7 @@ def main():
     if not QUESTION.search(message or ""):
         return
     os.makedirs(STATE, mode=0o700, exist_ok=True)
-    os.chmod(STATE, 0o700)  # say.sh may have made it first
+    os.chmod(STATE, 0o700)  # say.py may have made it first
     now = int(time.time() * 1000)
     write(re.sub(r"[^\w.-]", "_", terminal) + ".json", {"message": message, "terminal": terminal, "at": now})
     write("request.json", {"terminal": terminal, "at": now})

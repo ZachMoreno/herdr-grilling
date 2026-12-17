@@ -8,18 +8,21 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 DATA="$HOME/.local/share/herdr-grill"; MODELS="$DATA/models"; PYTHON="$DATA/venv/bin/python"
 FROM="https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
 
-for tool in uv curl tar bzip2 sha256sum jq pw-cat setsid; do
+if [[ "$(uname)" == Darwin ]]; then tools="uv curl tar shasum"; else tools="uv curl tar bzip2 sha256sum pw-cat"; fi
+for tool in $tools; do
   command -v "$tool" >/dev/null || { echo "Missing: $tool" >&2; missing=1; }
 done
-[[ -z "${missing:-}" ]] || { echo "Install those first (uv: https://docs.astral.sh/uv, pw-cat comes with PipeWire)." >&2; exit 1; }
+[[ -z "${missing:-}" ]] || { echo "Install those first (uv: https://docs.astral.sh/uv; pw-cat comes with PipeWire)." >&2; exit 1; }
 
 mkdir -p "$MODELS"
 work=$(mktemp -d "$DATA/download.XXXXXX"); trap 'rm -rf "$work"' EXIT
 
+checksum() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+
 fetch() { # <file> <sha256>
   echo "Downloading $1"
   curl -fL --progress-bar --retry 3 -o "$work/$1" "$FROM/$1"
-  echo "$2  $work/$1" | sha256sum --check --quiet
+  [[ "$(checksum "$work/$1")" == "$2" ]] || { echo "Wrong checksum: $1" >&2; exit 1; }
 }
 
 model() { # <archive> <sha256> <folder in it> <name here> [extra file, its sha256]

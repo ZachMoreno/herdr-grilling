@@ -31,12 +31,12 @@ Split it into an intro (before the first ❓), the questions (key, title, body, 
 - **Question**, in a 700px column: the intro folded when it's long, "Question 1 of 3", the title at 1.45 times the text size, the body as Markdown, an option card each with its letter and "Recommended", the recommendation with an Agree button, and a note box.
 - **Footer:** back, next, "Agree to all" or "Agree to the rest", and Send ("Send 2 of 3", then "Send answers").
 - Choosing an option or agreeing moves on to the next open question after 350ms.
-- Use Noto Sans: variable fonts get no bold in mods.
+- Use Noto Sans, or Helvetica Neue on macOS: variable fonts get no bold in mods.
 
 ## How it behaves
 
 - **Reply:** `hc send <terminal> <text>`, one line per answered question: `Q1 (Title): Option (a). note`, or `Agreed, go with your recommendation.` The last line lists the questions not answered.
 - **Over:** a round that was sent stays sent after a reload. If the agent starts working again without it, the round was answered in the terminal: say so and turn off Send.
-- **Read aloud:** `say.sh "text" <model> <voice>` pipes `speak.py` (sherpa-onnx) into `pw-cat`, sentence by sentence. It keeps one player across all panels, in a process group of its own so that stop ends it.
+- **Read aloud:** `say.py "text" <model> <voice>` pipes `speak.py` (sherpa-onnx) into `pw-cat` on Linux, or into `play.py` (sounddevice) on macOS, sentence by sentence. It keeps one player across all panels, in a process group of its own so that stop ends it.
 - **Speech text:** Markdown becomes words. Code blocks and tables become "Code is on screen." and "A table is on screen."
 - **Kokoro silently skips any word missing from its dictionary**, digits included. Fill each Kokoro version's dictionary from the other (they spell phonemes differently, so convert), say numbers as words, split compounds into two known words, and spell out the rest.
